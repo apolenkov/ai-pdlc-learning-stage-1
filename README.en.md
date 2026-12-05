@@ -8,10 +8,14 @@ This repository is step 1 of a Russian-language course on requirements work with
 request-and-answers.md       intents/                     specification.md
 customer request      --->   intent: why, for whom  --->  rules and scenarios
                                                                 |
-personal branch  course/<login>/stage-1-error-result  <---------+
-        |
-        +--> step 2: review and approval in a PR (docs/step-2-review.md)
-        +--> step 3: the same requirements as an OpenSpec change (docs/step-3-openspec.md)
+                                                                v
+step 1: personal branch course/<login>/stage-1-error-result, published
+                                                                |
+                                                                v
+step 2: next branch from step 1, review and approval in a PR (docs/step-2-review.md)
+                                                                |
+                                                                v
+step 3: the same requirements as an OpenSpec change (docs/step-3-openspec.md)
 ```
 
 1. Fork the repository and create a personal branch.
@@ -27,7 +31,7 @@ There is no application here. A TypeScript check with no dependencies (Node.js r
 
 - `main` holds the unsolved exercise: four scenarios and an open question;
 - each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names and the scenarios of its step;
-- relative links and anchors resolve; external links and the example branch heads are checked on `main` weekly.
+- relative links and anchors resolve; external links and the example branch heads are checked on every push to `main`, weekly and on demand, but not on pull requests.
 
 Details, in Russian: [docs/repository-check.md](docs/repository-check.md).
 
