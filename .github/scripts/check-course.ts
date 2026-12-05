@@ -66,9 +66,9 @@ async function main(): Promise<number> {
   const problems: Problem[] = [];
   const passed: string[] = [];
   const run = (label: string, found: Problem[]) => (found.length ? problems.push(...found) : passed.push(label));
-  const files = git('ls-files', '--cached', '--others', '--exclude-standard')
-    .split('\n')
-    .filter((f) => f && statSync(f, { throwIfNoEntry: false }));
+  const files = [...new Set(git('ls-files', '--cached', '--others', '--exclude-standard').split('\n'))].filter(
+    (f) => f && statSync(f, { throwIfNoEntry: false }),
+  );
   const readTree = (f: string) => (files.includes(f) ? readFileSync(f, 'utf8') : null);
 
   const mainSpec = readTree('specification.md');
@@ -92,7 +92,9 @@ async function main(): Promise<number> {
   } else {
     const s1 = show(pins[EXAMPLE.stage1], 'specification.md');
     const s2 = show(pins[EXAMPLE.stage2], 'specification.md');
-    run(`${EXAMPLE.stage1}: five scenarios, the clearing rule, no open questions`, checkStage1Spec(s1, mainSpec ?? ''));
+    // Step 1 keeps the four scenarios of the exercise it started from; later fixes on main do not touch the frozen example.
+    const start = show(git('merge-base', pins[EXAMPLE.stage1], 'HEAD').trim(), 'specification.md');
+    run(`${EXAMPLE.stage1}: five scenarios, the clearing rule, no open questions`, checkStage1Spec(s1, start));
     run(`${EXAMPLE.stage2}: eight scenarios, three distinct resets, the reset rule`, checkStage2Spec(s2, s1));
     const step2 = scenarios(s2).map((s) => s.name);
     const changeFiles = (c: string) => [`${c}/proposal.md`, `${c}/tasks.md`, `${c}/specs`];

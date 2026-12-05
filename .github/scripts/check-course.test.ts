@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { checkLocalLinks } from './lib/links.ts';
+import { after, describe, it } from 'node:test';
+import { checkExternal, checkLocalLinks } from './lib/links.ts';
 import { anchors, links, metaRefresh, rulesText, scenarios, section, slug } from './lib/markdown.ts';
 import {
   checkBranchFiles,
@@ -264,5 +264,45 @@ describe('local links', () => {
       `docs/a.md:1: ${self}/tree/course/example/none names a branch this repository does not have`,
     ]);
     assert.deepEqual(external, ['https://example.org/x']);
+  });
+});
+
+describe('external links (fetch stubbed, no network)', () => {
+  type Page = { status: number; body?: string; url?: string };
+  const real = globalThis.fetch;
+  const serve = (pages: Record<string, Page>) => {
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      const p = pages[url] ?? { status: 404 };
+      return { status: p.status, url: p.url ?? url, text: async () => p.body ?? '' };
+    }) as unknown as typeof fetch;
+  };
+  after(() => {
+    globalThis.fetch = real;
+  });
+
+  it('follows a meta refresh and finds the anchor on the target page', async () => {
+    serve({
+      'https://site.example/page.html': {
+        status: 200,
+        body: '<meta http-equiv="refresh" content="0;url=ru/page.html">',
+      },
+      'https://site.example/ru/page.html': { status: 200, body: '<h2 id="kilo">Kilo</h2>' },
+    });
+    assert.equal(await checkExternal('https://site.example/page.html#kilo'), null);
+    assert.match((await checkExternal('https://site.example/page.html#jira')) ?? '', /no element with id/);
+  });
+
+  it('reports a page that ends on the GitHub sign-in form', async () => {
+    serve({ 'https://github.example/x': { status: 200, url: 'https://github.com/login?return_to=x' } });
+    assert.match((await checkExternal('https://github.example/x')) ?? '', /asks to sign in/);
+  });
+
+  it('asks the GitHub API whether private vulnerability reporting is on', async () => {
+    const api = 'https://api.github.com/repos/o/r/private-vulnerability-reporting';
+    serve({ [api]: { status: 200, body: '{"enabled":false}' } });
+    assert.match((await checkExternal('https://github.com/o/r/security/advisories/new')) ?? '', /reporting is off/);
+    serve({ [api]: { status: 200, body: '{"enabled":true}' } });
+    assert.equal(await checkExternal('https://github.com/o/r/security/advisories/new'), null);
   });
 });
