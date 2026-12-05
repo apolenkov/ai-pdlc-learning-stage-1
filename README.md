@@ -1,5 +1,7 @@
 # Шаг 1. Требования в Git: расчёт кредита
 
+[![check](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml/badge.svg)](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml)
+
 Учебный репозиторий курса «Анализ с ИИ-агентами»: один запрос заказчика на кредитный калькулятор, который вы превращаете в свой intent и уточнённую спецификацию. В маршруте курса это шаг 1 после подготовки («Зачем меняем процесс», «Markdown, Git, GitLab», «SDD и OpenSpec», «Мета-репозиторий»); дальше идут шаг 2 «Проверяем и согласуем» и обязательный шаг 3 «Изменение в OpenSpec».
 
 ![Правило очистки результата калькулятора и проверка сценария](docs/media/demo.gif)
@@ -24,7 +26,7 @@
 | `course/example/stage-3-reset-years` | change `add-reset-and-years-term` в `openspec/changes/` | `specification.md` и `intents/` |
 | `course/example/stage-3-ai-payment-summary` | дополнительный change `add-payment-summary` (итоги выплат и переплата) рядом с предыдущим | `specification.md` и `intents/` |
 
-Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent.
+Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Совпадение веток с этой таблицей подтверждает [проверка репозитория](#проверка-репозитория).
 
 ## Сначала сформулируйте запрос
 
@@ -115,3 +117,7 @@ cd ai-pdlc-learning-stage-1
 ## Отдельная передача шага 1 в реализацию
 
 Если результат шага 1 передают разработчику отдельно, следуйте [docs/handoff-step-1.md](docs/handoff-step-1.md).
+
+## Проверка репозитория
+
+Ученику Node.js не нужен. Что проверяет CI и как запустить проверку локально, описано в [docs/repository-check.md](docs/repository-check.md). Об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).

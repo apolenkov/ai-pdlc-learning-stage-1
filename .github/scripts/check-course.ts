@@ -3,7 +3,7 @@
 // Run from the repository root:
 //   node .github/scripts/check-course.ts            content and local links
 //   node .github/scripts/check-course.ts --online   external links as well
-// Node.js 24+ runs this file directly (type stripping); only built-in modules are used.
+// Node.js 24.2+ runs this file directly (type stripping, import.meta.main); only built-in modules are used.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
