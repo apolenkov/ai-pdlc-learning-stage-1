@@ -67,9 +67,9 @@ async function fetchText(
         signal: AbortSignal.timeout(20_000),
       });
       const body = await res.text();
-      // Retry 5xx and 429, except a rate limit: waiting seconds does not lift it, the caller names it.
-      if (res.status < 500 && (res.status !== 429 || /rate limit/i.test(body)))
-        return { status: res.status, body, url: res.url };
+      // Retry 5xx and 429. A GitHub API rate limit is returned at once: waiting seconds does not lift it.
+      const apiLimit = url.startsWith('https://api.github.com/') && /rate limit/i.test(body);
+      if (res.status < 500 && (res.status !== 429 || apiLimit)) return { status: res.status, body, url: res.url };
       last = `HTTP ${res.status}`;
     } catch (e) {
       last = e;
