@@ -1,7 +1,5 @@
-# OpenSpec integration lives in the universal .agents/skills location (Kilo and
-# other agents load it automatically): the openspec router and openspec-* skills.
-# It is generator output: rewritten by `openspec update`, cannot be hand-split, so
-# it is exempt from the global agent-size-guard, whose 20 000-byte limit targets
-# authored files.
+# The OpenSpec skills in .agents/skills (the openspec router and openspec-* skills) are output of
+# `openspec update`, kept for step 3 of the course. Marking them generated collapses them in GitHub
+# diffs and keeps them out of the language statistics.
 .agents/skills/openspec/** linguist-generated
 .agents/skills/openspec-*/** linguist-generated
