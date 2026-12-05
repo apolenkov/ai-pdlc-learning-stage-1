@@ -95,6 +95,11 @@ describe('Markdown helpers', () => {
     );
   });
 
+  it('finds setext headings and ignores a thematic break after a blank line or a list', () => {
+    const md = ['Итог', '===', '', 'Детали', '---', '', '---', '- пункт', '---'].join('\n');
+    assert.deepEqual([...anchors(md)], ['итог', 'детали']);
+  });
+
   it('reads titles, angle-bracket paths and HTML links, and skips code spans of any length', () => {
     const md = [
       "[a](a.md 'title') [b](<b c.md>) [d](d.md (title))",
@@ -304,5 +309,10 @@ describe('external links (fetch stubbed, no network)', () => {
     assert.match((await checkExternal('https://github.com/o/r/security/advisories/new')) ?? '', /reporting is off/);
     serve({ [api]: { status: 200, body: '{"enabled":true}' } });
     assert.equal(await checkExternal('https://github.com/o/r/security/advisories/new'), null);
+  });
+
+  it('names the GitHub API rate limit instead of blaming the link', async () => {
+    serve({ 'https://api.github.com/repos/o/r': { status: 403, body: '{"message":"API rate limit exceeded"}' } });
+    assert.match((await checkExternal('https://github.com/o/r')) ?? '', /rate limit reached; set GH_TOKEN/);
   });
 });

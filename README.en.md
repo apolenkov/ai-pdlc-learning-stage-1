@@ -18,7 +18,7 @@ step 2: next branch from step 1, review and approval in a PR (docs/step-2-review
 step 3: the same requirements as an OpenSpec change (docs/step-3-openspec.md)
 ```
 
-1. Fork the repository and create a personal branch.
+1. Fork the repository with **Copy the main branch only** unchecked, so the example branches come along, and create a personal branch.
 2. Read the customer request and the answers, then write an intent from [intent-template.md](intent-template.md).
 3. Add the missing rule and a fifth scenario to [specification.md](specification.md): after an input error the previous result is cleared.
 4. Publish the branch and link it in the learning task. An AI agent may help to check the work: [ai/request.md](ai/request.md) is a ready message for an agent in read-only mode, and [AGENTS.md](AGENTS.md) holds the rules for agents.
@@ -30,7 +30,7 @@ The `course/example/*` branches hold one worked answer for steps 1–3; the tabl
 There is no application here. A TypeScript check with no dependencies (Node.js runs it directly) verifies in CI that:
 
 - `main` holds the unsolved exercise: four scenarios and an open question;
-- each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names and the scenarios of its step;
+- each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names; steps 1 and 2 hold their scenarios and rules, and the step 3 changes carry every step 2 scenario with no task marked done;
 - relative links and anchors resolve; external links and the example branch heads are checked on every push to `main`, weekly and on demand, but not on pull requests.
 
 Details, in Russian: [docs/repository-check.md](docs/repository-check.md).

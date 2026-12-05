@@ -84,13 +84,20 @@ export function slug(heading: string): string {
 export function anchors(md: string): Set<string> {
   const seen = new Map<string, number>();
   const out = new Set<string>();
-  for (const { line } of proseLines(md)) {
-    const m = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
-    if (!m) continue;
-    const base = slug(m[1]);
+  const add = (text: string) => {
+    const base = slug(text);
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
     out.add(n === 0 ? base : `${base}-${n}`);
+  };
+  let prev = '';
+  for (const { line } of proseLines(md)) {
+    const atx = /^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
+    if (atx) add(atx[1]);
+    // Setext heading: a paragraph line underlined with === or ---.
+    else if (/^ {0,3}(?:=+|-+)\s*$/.test(line) && prev.trim() && !/^\s*(?:[|>#*+-]|\d+[.)])/.test(prev))
+      add(prev.trim());
+    prev = atx ? '' : line;
   }
   return out;
 }
