@@ -95,16 +95,21 @@ export function anchors(md: string): Set<string> {
   return out;
 }
 
-/** Link targets in prose: every `](target)` (nested image links included), autolinks, reference definitions. */
+/** Link targets in prose: inline links (nested image links, <paths with spaces>, any title form), autolinks,
+ *  reference definitions and HTML href/src. Code spans of any backtick length are skipped. */
 export function links(md: string): { target: string; no: number }[] {
   const out: { target: string; no: number }[] = [];
+  const title = String.raw`(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?`;
+  const inline = new RegExp(String.raw`\]\(\s*(?:<([^<>\n]+)>|((?:[^()\s<>]|\([^()\s]*\))+))${title}\s*\)`, 'g');
+  const reference = new RegExp(String.raw`^\s{0,3}\[[^\]]+\]:\s*(?:<([^<>\n]+)>|(\S+))${title}\s*$`);
   for (const { line, no } of proseLines(md)) {
-    const text = line.replace(/`[^`]*`/g, '');
-    for (const m of text.matchAll(/\]\(\s*<?((?:[^()\s>]|\([^()\s]*\))+)>?(?:\s+"[^"]*")?\s*\)/g))
-      out.push({ target: m[1], no });
+    const text = line.replace(/(`+)[\s\S]*?\1/g, '');
+    for (const m of text.matchAll(inline)) out.push({ target: m[1] ?? m[2], no });
     for (const m of text.matchAll(/<(https?:\/\/[^>\s]+)>/g)) out.push({ target: m[1], no });
-    const ref = /^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+"[^"]*")?\s*$/.exec(text);
-    if (ref) out.push({ target: ref[1], no });
+    for (const m of text.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)=["']([^"']+)["']/gi))
+      out.push({ target: m[1], no });
+    const ref = reference.exec(text);
+    if (ref) out.push({ target: ref[1] ?? ref[2], no });
   }
   return out;
 }

@@ -112,11 +112,19 @@ export function checkStage3Change(branch: string, spec: string, tasks: string[],
   return p;
 }
 
-/** Branch name and «what the branch lacks» from the README table of the worked example. */
-export function readmeExampleTable(readme: string): { branch: string; lacks: string[] }[] {
+/** A name in backticks in the README table: a path (`specification.md`, `openspec/changes/`) or an OpenSpec change name. */
+export function tablePath(name: string): string {
+  const n = name.replace(/\/$/, '');
+  return name.includes('/') || /\.\w+$/.test(n) ? n : `openspec/changes/${n}`;
+}
+
+/** Rows of the README table: branch, what the second column names (must exist) and the third (must be absent). */
+export function readmeExampleTable(readme: string): { branch: string; has: string[]; lacks: string[] }[] {
+  const names = (cell: string | undefined) => [...(cell ?? '').matchAll(/`([^`]+)`/g)].map((m) => tablePath(m[1]));
   return tableRows(section(readme, 'Разобранный пример'), 'Ветка').map((c) => ({
     branch: /`([^`]+)`/.exec(c[0] ?? '')?.[1] ?? '',
-    lacks: [...(c[2] ?? '').matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/\/$/, '')),
+    has: names(c[1]),
+    lacks: names(c[2]),
   }));
 }
 
