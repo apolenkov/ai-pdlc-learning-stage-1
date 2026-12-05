@@ -28,7 +28,7 @@
 | `course/example/stage-3-reset-years` | change `add-reset-and-years-term` в `openspec/changes/` | `specification.md` и `intents/` |
 | `course/example/stage-3-ai-payment-summary` | дополнительный change `add-payment-summary` (итоги выплат и переплата) рядом с предыдущим | `specification.md` и `intents/` |
 
-Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Каждую строку таблицы сверяет с веткой [проверка репозитория](#проверка-репозитория): что в ветке есть и чего нет.
+Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Каждую строку таблицы сверяет с веткой [проверка репозитория](#проверка-репозитория): что в ветке есть и чего нет. README внутри веток примера остался от времени разбора и может расходиться с этим файлом. Порядок работы берите из `main`, а из веток только файлы, названные в таблице.
 
 ## Сначала сформулируйте запрос
 
@@ -87,7 +87,7 @@ cd ai-pdlc-learning-stage-1
 
    Личная учебная задача — обязательный шаг: это issue в вашем fork (если вкладки **Issues** нет, включите её в **Settings → General → Features**). Если курс проходят в компании, заведите задачу в трекере команды; порядок описан в [канонической инструкции шага 1](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html) и в [корпоративных ресурсах курса](https://apolenkov.github.io/ai-pdlc-learning/corporate-resources.html#jira) и здесь не повторяется. Добавьте в задачу ссылку на ветку и краткое решение; полный SHA можно приложить как точную фиксацию, но он необязателен. Не придумывайте номер задачи, родителя или факт согласования.
 
-Необязательная помощь на шаге 1 описана в [готовом сообщении для корпоративного агента](ai/request.md): маршрут курса — Kilo в VS Code, именованная альтернатива — OpenCode. Она не меняет требования к итоговому diff и личному решению.
+Необязательная помощь на шаге 1 описана в [готовом сообщении для агента](ai/request.md). Маршрут курса идет через Kilo в VS Code, OpenCode допустим только на личном компьютере. Помощь агента не меняет требования к итоговому diff и личному решению.
 
 ## Переход к шагу 2 на следующей ветке
 
