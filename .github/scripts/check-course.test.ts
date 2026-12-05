@@ -95,6 +95,19 @@ describe('Markdown helpers', () => {
     );
   });
 
+  it('reads titles, angle-bracket paths and HTML links, and skips code spans of any length', () => {
+    const md = [
+      "[a](a.md 'title') [b](<b c.md>) [d](d.md (title))",
+      '<a href="e.md">e</a> <img src="f.png" alt="">',
+      '``[g](g.md)`` and `[h](h.md)`',
+      "[ref]: <i j.md> 'title'",
+    ].join('\n');
+    assert.deepEqual(
+      links(md).map((l) => l.target),
+      ['a.md', 'b c.md', 'd.md', 'e.md', 'f.png', 'i j.md'],
+    );
+  });
+
   it('reads the target of a meta refresh redirect', () => {
     assert.equal(metaRefresh('<meta http-equiv="refresh" content="0;url=ru/page.html">'), 'ru/page.html');
     assert.equal(metaRefresh('<meta charset="utf-8">'), null);
@@ -175,16 +188,32 @@ describe('example branches and README', () => {
     '',
     '| Ветка | Что сверять | Чего в ветке нет |',
     '| --- | --- | --- |',
-    '| `course/example/stage-1-error-result` | сценарии | `intents/clear-calculation-result.md` |',
-    '| `course/example/stage-3-reset-years` | change | `specification.md` и `intents/` |',
+    '| `course/example/stage-1-error-result` | `specification.md`: сценарии | `intents/clear-calculation-result.md` |',
+    '| `course/example/stage-3-reset-years` | change `add-reset-and-years-term` в `openspec/changes/` | `specification.md` и `intents/` |',
     '',
     '## Дальше',
   ].join('\n');
 
-  it('reads branch names and what each branch lacks from the README table', () => {
+  it('reads branch names, what each branch has and what it lacks from the README table', () => {
     assert.deepEqual(readmeExampleTable(readme), [
-      { branch: 'course/example/stage-1-error-result', lacks: ['intents/clear-calculation-result.md'] },
-      { branch: 'course/example/stage-3-reset-years', lacks: ['specification.md', 'intents'] },
+      {
+        branch: 'course/example/stage-1-error-result',
+        has: ['specification.md'],
+        lacks: ['intents/clear-calculation-result.md'],
+      },
+      {
+        branch: 'course/example/stage-3-reset-years',
+        has: ['openspec/changes/add-reset-and-years-term', 'openspec/changes'],
+        lacks: ['specification.md', 'intents'],
+      },
+    ]);
+  });
+
+  it('fails when the README table names a change the branch does not have', () => {
+    const row = readmeExampleTable(readme)[1];
+    const files = ['openspec/changes/add-other/tasks.md'];
+    assert.deepEqual(checkBranchFiles(row.branch, files, row.has, row.lacks), [
+      'course/example/stage-3-reset-years: openspec/changes/add-reset-and-years-term is missing',
     ]);
   });
 

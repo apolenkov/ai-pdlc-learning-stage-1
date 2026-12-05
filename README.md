@@ -2,7 +2,7 @@
 
 [![check](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml/badge.svg)](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml)
 
-> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a dependency-free check in CI ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch matches the table below, and that links resolve.
+> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a dependency-free check in CI ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch has the files the table below names and the scenarios of its step, and that links resolve.
 
 Учебный репозиторий курса «Анализ с ИИ-агентами»: один запрос заказчика на кредитный калькулятор, который вы превращаете в свой intent и уточнённую спецификацию. В маршруте курса это шаг 1 после подготовки («Зачем меняем процесс», «Markdown, Git, GitLab», «SDD и OpenSpec», «Мета-репозиторий»); дальше идут шаг 2 «Проверяем и согласуем» и обязательный шаг 3 «Изменение в OpenSpec».
 
@@ -28,7 +28,7 @@
 | `course/example/stage-3-reset-years` | change `add-reset-and-years-term` в `openspec/changes/` | `specification.md` и `intents/` |
 | `course/example/stage-3-ai-payment-summary` | дополнительный change `add-payment-summary` (итоги выплат и переплата) рядом с предыдущим | `specification.md` и `intents/` |
 
-Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Каждую строку таблицы сверяет с веткой [проверка репозитория](#проверка-репозитория): что в ветке есть и чего нет. README внутри веток примера остался от времени разбора и может расходиться с этим файлом. Порядок работы берите из `main`, а из веток только файлы, названные в таблице.
+Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Таблицу сверяет с ветками [проверка репозитория](#проверка-репозитория): файлы и change из второго столбца в ветке есть, а из третьего отсутствуют. README внутри веток примера остался от времени разбора и может расходиться с этим файлом. Порядок работы берите из `main`, а из веток только файлы, названные в таблице.
 
 ## Сначала сформулируйте запрос
 

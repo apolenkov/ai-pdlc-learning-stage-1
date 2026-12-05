@@ -85,7 +85,8 @@ async function main(): Promise<number> {
   if (unfetched.length) {
     problems.push(
       ...unfetched.map(
-        ([b, sha]) => `${b}: commit ${sha} is not here; fetch all branches (git fetch origin, or fetch-depth: 0 in CI)`,
+        ([b, sha]) =>
+          `${b}: pinned commit ${sha} is not here. Fetch all branches (git fetch origin; fetch-depth: 0 in CI). If the branch was rewritten, pin its new head in ${PINS_FILE}`,
       ),
     );
   } else {
@@ -126,8 +127,8 @@ async function main(): Promise<number> {
       ),
     ]);
     run(
-      'README table: each example branch lacks what the table says',
-      table.flatMap((r) => (pins[r.branch] ? checkBranchFiles(r.branch, tree(pins[r.branch]), [], r.lacks) : [])),
+      'README table: each example branch has what the table names and lacks what it excludes',
+      table.flatMap((r) => (pins[r.branch] ? checkBranchFiles(r.branch, tree(pins[r.branch]), r.has, r.lacks) : [])),
     );
   }
 
