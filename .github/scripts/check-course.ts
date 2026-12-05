@@ -92,9 +92,8 @@ async function main(): Promise<number> {
   } else {
     const s1 = show(pins[EXAMPLE.stage1], 'specification.md');
     const s2 = show(pins[EXAMPLE.stage2], 'specification.md');
-    // Step 1 keeps the four scenarios of the exercise it started from; later fixes on main do not touch the frozen example.
-    const start = show(git('merge-base', pins[EXAMPLE.stage1], 'HEAD').trim(), 'specification.md');
-    run(`${EXAMPLE.stage1}: five scenarios, the clearing rule, no open questions`, checkStage1Spec(s1, start));
+    // Step 1 must keep the four scenarios of the current exercise: a fix on main needs the example updated too.
+    run(`${EXAMPLE.stage1}: five scenarios, the clearing rule, no open questions`, checkStage1Spec(s1, mainSpec ?? ''));
     run(`${EXAMPLE.stage2}: eight scenarios, three distinct resets, the reset rule`, checkStage2Spec(s2, s1));
     const step2 = scenarios(s2).map((s) => s.name);
     const changeFiles = (c: string) => [`${c}/proposal.md`, `${c}/tasks.md`, `${c}/specs`];

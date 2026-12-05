@@ -82,8 +82,16 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function checkExternal(url: string): Promise<Problem | null> {
   const [base, frag] = url.split('#');
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
-  const api = (path: string, accept = 'application/vnd.github+json') =>
-    fetchText(`https://api.github.com${path}`, { accept, ...(token ? { authorization: `Bearer ${token}` } : {}) });
+  const api = async (path: string, accept = 'application/vnd.github+json') => {
+    const res = await fetchText(`https://api.github.com${path}`, {
+      accept,
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    });
+    // Without a token GitHub allows 60 requests an hour; a 403 then says nothing about the link itself.
+    if ((res.status === 403 || res.status === 429) && /rate limit/i.test(res.body))
+      throw new Error('GitHub API rate limit reached; set GH_TOKEN and run again');
+    return res;
+  };
   try {
     const gh = /^https:\/\/github\.com\/([^/]+)\/([^/]+)(\/.*)?$/.exec(base);
     if (gh) {
