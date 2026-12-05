@@ -1,4 +1,4 @@
-# Checks that the course material says what README.md promises, without a package.json or a build:
+# Checks that the course material says what README.md promises, with no build and no package.json at the root:
 # the exercise start on main, the worked-example branches course/example/* at their pinned commits, and every link.
 # Learners do not need Node.js; only this workflow and maintainers run the script (docs/repository-check.md).
 name: check
@@ -53,10 +53,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      # Exact versions; installed next to the script and ignored by git, so the repository keeps no package.json.
+      # Versions are locked in .github/scripts/package-lock.json and updated by Dependabot; learners never run npm.
       - name: Install the type checker and formatter
         working-directory: .github/scripts
-        run: npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@7.0.2 @types/node@26.6.11 prettier@3.10.2
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Type check
         working-directory: .github/scripts
         run: ./node_modules/.bin/tsc -p tsconfig.json
