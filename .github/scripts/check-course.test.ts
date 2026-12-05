@@ -100,6 +100,13 @@ describe('Markdown helpers', () => {
     assert.deepEqual([...anchors(md)], ['итог', 'детали']);
   });
 
+  it('reads a setext heading from the whole paragraph, with emphasis, and not across code', () => {
+    assert.deepEqual([...anchors('**Итог**\n---')], ['итог']);
+    assert.deepEqual([...anchors('Условия\nоплаты\n===')], ['условия-оплаты']);
+    assert.deepEqual([...anchors('Текст\n```\ncode\n```\n---')], []);
+    assert.deepEqual([...anchors('- пункт\n  продолжение\n---')], []);
+  });
+
   it('reads titles, angle-bracket paths and HTML links, and skips code spans of any length', () => {
     const md = [
       "[a](a.md 'title') [b](<b c.md>) [d](d.md (title))",
@@ -309,6 +316,11 @@ describe('external links (fetch stubbed, no network)', () => {
     assert.match((await checkExternal('https://github.com/o/r/security/advisories/new')) ?? '', /reporting is off/);
     serve({ [api]: { status: 200, body: '{"enabled":true}' } });
     assert.equal(await checkExternal('https://github.com/o/r/security/advisories/new'), null);
+  });
+
+  it('names a 429 rate limit without waiting for retries', async () => {
+    serve({ 'https://api.github.com/repos/o/r': { status: 429, body: 'API rate limit exceeded' } });
+    assert.match((await checkExternal('https://github.com/o/r')) ?? '', /rate limit reached/);
   });
 
   it('names the GitHub API rate limit instead of blaming the link', async () => {

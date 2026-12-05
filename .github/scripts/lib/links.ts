@@ -67,7 +67,9 @@ async function fetchText(
         signal: AbortSignal.timeout(20_000),
       });
       const body = await res.text();
-      if (res.status < 500 && res.status !== 429) return { status: res.status, body, url: res.url };
+      // Retry 5xx and 429, except a rate limit: waiting seconds does not lift it, the caller names it.
+      if (res.status < 500 && (res.status !== 429 || /rate limit/i.test(body)))
+        return { status: res.status, body, url: res.url };
       last = `HTTP ${res.status}`;
     } catch (e) {
       last = e;
