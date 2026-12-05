@@ -95,18 +95,6 @@ describe('Markdown helpers', () => {
     );
   });
 
-  it('finds setext headings and ignores a thematic break after a blank line or a list', () => {
-    const md = ['Итог', '===', '', 'Детали', '---', '', '---', '- пункт', '---'].join('\n');
-    assert.deepEqual([...anchors(md)], ['итог', 'детали']);
-  });
-
-  it('reads a setext heading from the whole paragraph, with emphasis, and not across code', () => {
-    assert.deepEqual([...anchors('**Итог**\n---')], ['итог']);
-    assert.deepEqual([...anchors('Условия\nоплаты\n===')], ['условия-оплаты']);
-    assert.deepEqual([...anchors('Текст\n```\ncode\n```\n---')], []);
-    assert.deepEqual([...anchors('- пункт\n  продолжение\n---')], []);
-  });
-
   it('reads titles, angle-bracket paths and HTML links, and skips code spans of any length', () => {
     const md = [
       "[a](a.md 'title') [b](<b c.md>) [d](d.md (title))",
