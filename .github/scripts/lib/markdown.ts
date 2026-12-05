@@ -90,14 +90,27 @@ export function anchors(md: string): Set<string> {
     seen.set(base, n + 1);
     out.add(n === 0 ? base : `${base}-${n}`);
   };
-  let prev = '';
-  for (const { line } of proseLines(md)) {
+  // Setext headings: a paragraph (one or more lines) underlined with === or ---.
+  let para: string[] = [];
+  let inBlock = false;
+  let last = 0;
+  for (const { line, no } of proseLines(md)) {
+    if (no !== last + 1) [para, inBlock] = [[], false]; // a fenced code block ends the paragraph
+    last = no;
     const atx = /^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
-    if (atx) add(atx[1]);
-    // Setext heading: a paragraph line underlined with === or ---.
-    else if (/^ {0,3}(?:=+|-+)\s*$/.test(line) && prev.trim() && !/^\s*(?:[|>#*+-]|\d+[.)])/.test(prev))
-      add(prev.trim());
-    prev = atx ? '' : line;
+    if (atx) {
+      add(atx[1]);
+      [para, inBlock] = [[], false];
+    } else if (!line.trim()) {
+      [para, inBlock] = [[], false];
+    } else if (/^ {0,3}(?:=+|-+)\s*$/.test(line)) {
+      if (para.length && !inBlock) add(para.join(' '));
+      para = [];
+    } else if (!para.length && /^\s*(?:[*+-]\s|\d+[.)]\s|[|>])/.test(line)) {
+      inBlock = true; // list item, table or quote: a line of dashes under it is not a heading
+    } else if (!inBlock) {
+      para.push(line.trim());
+    }
   }
   return out;
 }
