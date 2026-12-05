@@ -2,7 +2,7 @@
 
 [![check](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml/badge.svg)](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml)
 
-> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a dependency-free check in CI ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch matches the table below, and that links resolve.
+> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a dependency-free check in CI ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch matches the table below, and that links resolve. How it was made: the author sets the tasks, makes the decisions and merges; AI agents (Claude, Devin) draft and check changes and are credited with `Co-Authored-By` ([details in Russian](docs/how-it-was-made.md)).
 
 Учебный репозиторий курса «Анализ с ИИ-агентами»: один запрос заказчика на кредитный калькулятор, который вы превращаете в свой intent и уточнённую спецификацию. В маршруте курса это шаг 1 после подготовки («Зачем меняем процесс», «Markdown, Git, GitLab», «SDD и OpenSpec», «Мета-репозиторий»); дальше идут шаг 2 «Проверяем и согласуем» и обязательный шаг 3 «Изменение в OpenSpec».
 
@@ -111,6 +111,10 @@ cd ai-pdlc-learning-stage-1
 ## Отдельная передача шага 1 в реализацию
 
 Если результат шага 1 передают разработчику отдельно, следуйте [docs/handoff-step-1.md](docs/handoff-step-1.md).
+
+## Как сделан проект
+
+Задачи ставит и изменения сливает автор, ИИ-агенты пишут черновики и проверяют их. Подробнее, с опорой на историю коммитов: [docs/how-it-was-made.md](docs/how-it-was-made.md).
 
 ## Проверка репозитория
 
