@@ -1,6 +1,6 @@
-# Checks that the course material says what README.md promises, without npm or a build:
-# the exercise start on main, the worked-example branches course/example/*, and every link.
-# Learners do not need Node.js; only this workflow and maintainers run the script.
+# Checks that the course material says what README.md promises, without a package.json or a build:
+# the exercise start on main, the worked-example branches course/example/* at their pinned commits, and every link.
+# Learners do not need Node.js; only this workflow and maintainers run the script (docs/repository-check.md).
 name: check
 
 on:
@@ -9,7 +9,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Weekly, to catch course pages that moved after the last change here.
+    # Weekly: course pages and example branches can change without a commit here.
     - cron: '17 5 * * 1'
   workflow_dispatch:
 
@@ -17,28 +17,68 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
+  group: check-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 26.14.0
 
 jobs:
-  course:
+  content:
     name: Course content and links
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The example branches are compared with main, so fetch every branch.
+          # The pinned example commits live on other branches, so fetch them all.
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: ${{ env.NODE_VERSION }}
       - name: Unit tests of the checker
         run: node --test .github/scripts/check-course.test.ts
-      - name: Exercise state, example branches, relative links
+      - name: Exercise state, example branches, README table, relative links
         run: node .github/scripts/check-course.ts
-      - name: External links and anchors
+
+  checker-quality:
+    name: Checker types and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Exact versions; installed next to the script and ignored by git, so the repository keeps no package.json.
+      - name: Install the type checker and formatter
+        working-directory: .github/scripts
+        run: npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@7.0.2 @types/node@26.6.11 prettier@3.10.2
+      - name: Type check
+        working-directory: .github/scripts
+        run: ./node_modules/.bin/tsc -p tsconfig.json
+      - name: Format
+        working-directory: .github/scripts
+        run: ./node_modules/.bin/prettier --check '*.ts' 'lib/*.ts' '*.json'
+
+  live:
+    name: External links and example branch heads
+    # Network and other branches change on their own; keep them out of pull request results.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: External links, anchors on course pages, example branches at their pins
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/check-course.ts --online
+        run: node .github/scripts/check-course.ts --live

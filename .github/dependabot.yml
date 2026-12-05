@@ -1,0 +1,15 @@
+# Monthly update of the SHA-pinned actions in .github/workflows, one grouped pull request.
+# A 3-day cooldown delays new releases; it does not guarantee their safety.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
