@@ -61,6 +61,17 @@ const readPinned = (found: Problem[], branch: string, sha: string, file: string)
 };
 const tree = (sha: string) => git('ls-tree', '-r', '--name-only', sha).split('\n').filter(Boolean);
 
+// A missing or broken pins file is a result like any other: the checks that do not need it still print.
+function readPins(): { pins: Pins; problem: Problem | null } {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(PINS_FILE, 'utf8'));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return { pins: parsed as Pins, problem: null };
+    return { pins: {}, problem: `${PINS_FILE}: expected an object of branch names and commits` };
+  } catch (e) {
+    return { pins: {}, problem: `${PINS_FILE}: ${e instanceof Error ? e.message : String(e)}` };
+  }
+}
+
 // ---------- Main ----------
 
 async function main(): Promise<number> {
@@ -87,9 +98,10 @@ async function main(): Promise<number> {
   );
 
   // Example branches are read at the commits pinned in PINS_FILE, so a result can be reproduced for any commit of main.
-  const pins = JSON.parse(readFileSync(PINS_FILE, 'utf8')) as Pins;
+  const { pins, problem: pinsProblem } = readPins();
+  if (pinsProblem) problems.push(pinsProblem);
   const table = readmeExampleTable(readTree('README.md') ?? '');
-  run(`${PINS_FILE} and the README table name the same four branches`, checkBranchSet(pins, table));
+  if (!pinsProblem) run(`${PINS_FILE} and the README table name the same four branches`, checkBranchSet(pins, table));
   const unfetched = Object.entries(pins).filter(([, sha]) => !hasCommit(sha));
   // A branch missing from the pins file is already reported by checkBranchSet; the checks below need all four.
   const unpinned = Object.values(EXAMPLE).filter((b) => !pins[b]);

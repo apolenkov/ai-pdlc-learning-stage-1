@@ -365,6 +365,16 @@ describe('the script run against a throwaway repository', () => {
     assert.doesNotMatch(out.stdout, /undefined|Command failed|invalid object name/);
   });
 
+  it('prints every other result when the pins file is not valid JSON', () => {
+    const { dir } = repo({});
+    writeFileSync(join(dir, '.github/scripts/example-branches.json'), '{ not json');
+    const out = run(dir);
+    assert.equal(out.status, 1);
+    assert.match(out.stdout, /FAIL \.github\/scripts\/example-branches\.json: /);
+    assert.match(out.stdout, /FAIL specification\.md/);
+    assert.doesNotMatch(out.stdout, /undefined|Command failed|fatal:/);
+  });
+
   it('reports a file that is missing at a pinned commit instead of stopping', () => {
     const { dir, head } = repo({});
     const names = [
