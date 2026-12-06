@@ -2,9 +2,7 @@
 
 [![check](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml/badge.svg)](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml)
 
-> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a dependency-free check in CI ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch has the files the table below names and the scenarios expected at its step, and that links resolve. How it was made: the author sets the tasks, makes the decisions and merges; AI agents (Claude, Devin) draft and check changes and are credited with `Co-Authored-By` ([details in Russian](docs/how-it-was-made.md)).
->
-> English overview: [README.en.md](README.en.md).
+> **About (English).** Step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/)). A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a check in CI that needs only Node.js to run ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch has the files the table below names and the scenarios expected at its step, and that links resolve. How it was made: the author sets the tasks and makes the decisions; AI agents (Claude, Devin) draft and check changes, and some commits credit them with `Co-Authored-By` ([details in Russian](docs/how-it-was-made.md)).
 >
 > English overview: [README.en.md](README.en.md).
 
@@ -118,7 +116,7 @@ cd ai-pdlc-learning-stage-1
 
 ## Как сделан проект
 
-Задачи ставит и изменения сливает автор, ИИ-агенты пишут черновики и проверяют их. Подробнее, с опорой на историю коммитов: [docs/how-it-was-made.md](docs/how-it-was-made.md).
+Задачи ставит и решения принимает автор, ИИ-агенты пишут черновики правок и проверяют их. Подробнее, с опорой на историю коммитов: [docs/how-it-was-made.md](docs/how-it-was-made.md).
 
 ## Проверка репозитория
 
