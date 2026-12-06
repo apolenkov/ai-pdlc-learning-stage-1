@@ -325,6 +325,8 @@ describe('the script run against a throwaway repository', () => {
   const script = join(import.meta.dirname, 'check-course.ts');
   const dirs: string[] = [];
   after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
+  // The script calls git too: keep the developer's own git setup (signing, hooks, templates) out of the run.
+  const isolated = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
 
   // A repository on main whose only commit holds a specification.md, with the given pins file.
   const repo = (pins: Record<string, string>) => {
@@ -333,17 +335,21 @@ describe('the script run against a throwaway repository', () => {
     mkdirSync(join(dir, '.github/scripts'), { recursive: true });
     writeFileSync(join(dir, 'specification.md'), '# Спецификация\n');
     writeFileSync(join(dir, '.github/scripts/example-branches.json'), JSON.stringify(pins));
-    const git = (...args: string[]) =>
-      spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+    const git = (...args: string[]) => {
+      const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
         cwd: dir,
         encoding: 'utf8',
+        env: isolated,
       });
+      assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+      return r.stdout.trim();
+    };
     git('init', '-q', '-b', 'main');
     git('add', '.');
     git('commit', '-q', '-m', 'init');
-    return { dir, head: git('rev-parse', 'HEAD').stdout.trim() };
+    return { dir, head: git('rev-parse', 'HEAD') };
   };
-  const run = (dir: string) => spawnSync('node', [script], { cwd: dir, encoding: 'utf8' });
+  const run = (dir: string) => spawnSync('node', [script], { cwd: dir, encoding: 'utf8', env: isolated });
 
   it('prints every result when a branch is missing from the pins file', () => {
     const { dir } = repo({});
