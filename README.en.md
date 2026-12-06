@@ -37,7 +37,7 @@ Details, in Russian: [docs/repository-check.md](docs/repository-check.md).
 
 ## How it was made
 
-The author sets the tasks and merges the pull requests; AI agents (Claude, Devin) draft the changes, and some commits credit them with `Co-Authored-By`. Counts, dates and recorded decisions, in Russian: [docs/how-it-was-made.md](docs/how-it-was-made.md).
+The author merges the pull requests; some commits credit AI agents (Claude, Devin) as co-authors with `Co-Authored-By`. Counts, dates and recorded decisions, in Russian: [docs/how-it-was-made.md](docs/how-it-was-made.md).
 
 ## License and security
 
