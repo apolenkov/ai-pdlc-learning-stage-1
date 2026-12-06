@@ -1,6 +1,6 @@
 ## Context
 
-Мотивация и границы описаны в [proposal.md](proposal.md), поведение — в [specs/credit-calculator/spec.md](specs/credit-calculator/spec.md). Здесь нет исходников калькулятора: наличие текста из ступеней 1–2 не доказывает реализацию. Все требования включены в новый capability; подтверждённого runtime baseline нет.
+Мотивация и границы описаны в [proposal.md](proposal.md), поведение — в [specs/credit-calculator/spec.md](specs/credit-calculator/spec.md). Здесь нет исходников калькулятора: наличие текста из шагов 1–2 не доказывает реализацию. Все требования включены в новый capability; подтверждённого runtime baseline нет.
 
 ## Goals / Non-Goals
 
