@@ -2,14 +2,14 @@
 
 Результат: личный коммит с уточнённой `specification.md` и его полный SHA для следующей ступени. Нужны Git, редактор Markdown и доступ к учебному репозиторию. Node.js и OpenSpec не требуются. Код калькулятора на этой и остальных аналитических ступенях не изменяется.
 
-Клонируйте [учебный репозиторий](https://github.com/apolenkov/sdd-guide-credit-calculator-stage-1) и откройте его папку:
+Создайте личный fork [учебного репозитория](https://github.com/apolenkov/ai-pdlc-learning-stage-1) на GitHub (при Fork снимите флажок **Copy the main branch only**) и клонируйте его:
 
 ```bash
-git clone https://github.com/apolenkov/sdd-guide-credit-calculator-stage-1.git
-cd sdd-credit-calculator-stage-1-example
+git clone https://github.com/your_login/ai-pdlc-learning-stage-1.git
+cd ai-pdlc-learning-stage-1
 ```
 
-Репозиторий приватный: организатор обучения выдаёт доступ на чтение и отправку учебных веток. Если папка уже открыта, начните с задания ниже.
+Если папка уже открыта, начните с задания ниже.
 
 ## Задание
 
