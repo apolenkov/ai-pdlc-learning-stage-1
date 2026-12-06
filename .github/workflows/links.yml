@@ -52,4 +52,6 @@ jobs:
         run: '"$RUNNER_TEMP/lychee" --config lychee.toml .'
       - name: Private vulnerability reporting is on (SECURITY.md sends reports there)
         if: ${{ !cancelled() }}
-        run: curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/private-vulnerability-reporting" | jq -e .enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/private-vulnerability-reporting" --jq .enabled)" = true

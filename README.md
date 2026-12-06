@@ -12,7 +12,7 @@
 
 | | |
 | --- | --- |
-| Шаг курса | [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html) |
+| Шаг курса | [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s1-git.html) |
 | Вход | Обращение заказчика и ответы (`request-and-answers.md`), `specification.md` с четырьмя сценариями. |
 | Действие | Свой intent в `intents/clear-calculation-result.md`, пятый сценарий в `specification.md`, личная ветка `course/your_login/stage-1-error-result`. |
 | Результат | Опубликованная личная ветка с intent и уточнённой спецификацией; ссылка на неё в учебной задаче. |
@@ -87,13 +87,13 @@ cd ai-pdlc-learning-stage-1
 
 4. Опубликуйте личную ветку в свой fork. В VS Code: в **Source Control** нажмите **Publish Branch** — VS Code отправит `course/your_login/stage-1-error-result` в `origin` и начнёт отслеживать её. В терминале: `git push -u origin course/your_login/stage-1-error-result`. Ветка должна появиться в вашем fork.
 
-   Личная учебная задача — обязательный шаг: это issue в вашем fork (если вкладки **Issues** нет, включите её в **Settings → General → Features**). Если курс проходят в компании, заведите задачу в трекере команды; порядок описан в [канонической инструкции шага 1](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html) и в [корпоративных ресурсах курса](https://apolenkov.github.io/ai-pdlc-learning/ru/corporate-resources.html#jira) и здесь не повторяется. Добавьте в задачу ссылку на ветку и краткое решение; полный SHA можно приложить как точную фиксацию, но он необязателен. Не придумывайте номер задачи, родителя или факт согласования.
+   Личная учебная задача — обязательный шаг: это issue в вашем fork (если вкладки **Issues** нет, включите её в **Settings → General → Features**). Если курс проходят в компании, заведите задачу в трекере команды; порядок описан в [канонической инструкции шага 1](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s1-git.html) и в [корпоративных ресурсах курса](https://apolenkov.github.io/ai-pdlc-learning/ru/corporate-resources.html#jira) и здесь не повторяется. Добавьте в задачу ссылку на ветку и краткое решение; полный SHA можно приложить как точную фиксацию, но он необязателен. Не придумывайте номер задачи, родителя или факт согласования.
 
 Необязательная помощь на шаге 1 описана в [готовом сообщении для агента](ai/request.md). Маршрут курса идет через Kilo в VS Code, OpenCode допустим только на личном компьютере. Помощь агента не меняет требования к итоговому diff и личному решению.
 
 ## Переход к шагу 2 на следующей ветке
 
-Шаг 2 продолжается в этом же fork новой веткой от принятого шага 1, без повторного клонирования. Короткий порядок действий описан в [docs/step-2-review.md](docs/step-2-review.md), полная инструкция на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html).
+Шаг 2 продолжается в этом же fork новой веткой от принятого шага 1, без повторного клонирования. Короткий порядок действий описан в [docs/step-2-review.md](docs/step-2-review.md), полная инструкция на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s2-review.html).
 
 ## Шаг 3: изменение в OpenSpec
 
@@ -101,14 +101,14 @@ cd ai-pdlc-learning-stage-1
 
 ## Основные страницы курса
 
-- [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html)
-- [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html)
-- [SDD и OpenSpec (подготовка)](https://apolenkov.github.io/ai-pdlc-learning/guides/p3-sdd.html)
-- [Шаг 3. Изменение в OpenSpec](https://apolenkov.github.io/ai-pdlc-learning/guides/s3-openspec.html)
-- [Шаг 4. Команда продукта](https://apolenkov.github.io/ai-pdlc-learning/guides/s4-team.html)
-- [Шаг 5. Контекст продукта](https://apolenkov.github.io/ai-pdlc-learning/guides/s4-product.html)
+- [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s1-git.html)
+- [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s2-review.html)
+- [SDD и OpenSpec (подготовка)](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/p3-sdd.html)
+- [Шаг 3. Изменение в OpenSpec](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s3-openspec.html)
+- [Шаг 4. Команда продукта](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s4-team.html)
+- [Шаг 5. Контекст продукта](https://apolenkov.github.io/ai-pdlc-learning/ru/guides/s4-product.html)
 
-Каталог курса: <https://apolenkov.github.io/ai-pdlc-learning/guides/>.
+Каталог курса: <https://apolenkov.github.io/ai-pdlc-learning/ru/guides/>.
 
 ## Отдельная передача шага 1 в реализацию
 
