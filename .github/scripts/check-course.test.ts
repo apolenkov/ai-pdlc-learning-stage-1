@@ -325,8 +325,13 @@ describe('the script run against a throwaway repository', () => {
   const script = join(import.meta.dirname, 'check-course.ts');
   const dirs: string[] = [];
   after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
-  // The script calls git too: keep the developer's own git setup (signing, hooks, templates) out of the run.
-  const isolated = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+  // The script calls git too: keep the developer's own git setup (signing, hooks, templates) and any GIT_DIR or
+  // GIT_INDEX_FILE inherited from a hook out of the run, so the tests never commit into an outer repository.
+  const isolated = {
+    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_NOSYSTEM: '1',
+  };
 
   // A repository on main whose only commit holds a specification.md, with the given pins file.
   const repo = (pins: Record<string, string>) => {
