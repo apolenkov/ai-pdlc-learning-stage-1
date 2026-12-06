@@ -1,6 +1,6 @@
 # Step 1: requirements in Git
 
-This repository is step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/), in Russian). The learner instructions are in [README.md](README.md); this page is an English overview.
+This repository is step 1 of a course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/) with a language switch: English, Russian, Hebrew). The exercise and the learner instructions in this repository are in Russian ([README.md](README.md)); this page is an English overview.
 
 ## What a learner does
 
@@ -31,7 +31,7 @@ There is no application here. A TypeScript check that Node.js runs directly, wit
 
 - `main` holds the unsolved exercise: four scenarios and an open question;
 - each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names; steps 1 and 2 hold their scenarios and rules, and the step 3 changes carry every step 2 scenario with no task marked done;
-- relative links and anchors resolve; external links and the example branch heads are checked on every push to `main`, weekly and on demand, but not on pull requests.
+- relative links and anchors resolve. External links and the example branch heads are checked by a separate `links` workflow on every push to `main`, weekly and on demand, but not on pull requests; the badge shows the `check` workflow only.
 
 Details, in Russian: [docs/repository-check.md](docs/repository-check.md).
 
