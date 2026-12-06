@@ -375,6 +375,20 @@ describe('the script run against a throwaway repository', () => {
     assert.doesNotMatch(out.stdout, /undefined|Command failed|fatal:/);
   });
 
+  it('names a pin that is not a full commit SHA and prints the other results', () => {
+    const { dir, head } = repo({});
+    const pins = { 'course/example/stage-1-error-result': 123, 'course/example/stage-2-reset': head };
+    writeFileSync(join(dir, '.github/scripts/example-branches.json'), JSON.stringify(pins));
+    const out = run(dir);
+    assert.equal(out.status, 1);
+    assert.match(
+      out.stdout,
+      /FAIL \.github\/scripts\/example-branches\.json: course\/example\/stage-1-error-result: expected a full 40-character commit SHA/,
+    );
+    assert.match(out.stdout, /FAIL specification\.md/);
+    assert.doesNotMatch(out.stdout, /is not a function|Command failed|fatal:/);
+  });
+
   it('reports a file that is missing at a pinned commit instead of stopping', () => {
     const { dir, head } = repo({});
     const names = [

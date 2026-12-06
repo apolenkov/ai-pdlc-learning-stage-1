@@ -65,8 +65,18 @@ const tree = (sha: string) => git('ls-tree', '-r', '--name-only', sha).split('\n
 function readPins(): { pins: Pins; problem: Problem | null } {
   try {
     const parsed: unknown = JSON.parse(readFileSync(PINS_FILE, 'utf8'));
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return { pins: parsed as Pins, problem: null };
-    return { pins: {}, problem: `${PINS_FILE}: expected an object of branch names and commits` };
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return { pins: {}, problem: `${PINS_FILE}: expected an object of branch names and commits` };
+    const pins: Pins = {};
+    const bad: string[] = [];
+    for (const [branch, sha] of Object.entries(parsed)) {
+      if (typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha)) pins[branch] = sha;
+      else bad.push(branch);
+    }
+    return {
+      pins,
+      problem: bad.length ? `${PINS_FILE}: ${bad.join(', ')}: expected a full 40-character commit SHA` : null,
+    };
   } catch (e) {
     return { pins: {}, problem: `${PINS_FILE}: ${e instanceof Error ? e.message : String(e)}` };
   }
