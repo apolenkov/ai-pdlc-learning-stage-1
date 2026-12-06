@@ -1,0 +1,64 @@
+# Checks that the course material says what README.md promises, with no build and no package.json at the root:
+# the exercise start on main, the worked-example branches course/example/* at their pinned commits, relative links.
+# No network: the README badge shows this workflow only. External links run in links.yml.
+# Learners do not need Node.js; only CI and maintainers run the script (docs/repository-check.md).
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 26.14.0
+
+jobs:
+  content:
+    name: Course content and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The pinned example commits live on other branches, so fetch them all.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Unit tests of the checker
+        run: node --test .github/scripts/check-course.test.ts
+      - name: Exercise state, example branches, README table, relative links
+        run: node .github/scripts/check-course.ts
+
+  checker-quality:
+    name: Checker types and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Versions are locked in .github/scripts/package-lock.json and updated by Dependabot; learners never run npm.
+      - name: Install the type checker and formatter
+        working-directory: .github/scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Type check
+        working-directory: .github/scripts
+        run: ./node_modules/.bin/tsc -p tsconfig.json
+      - name: Format
+        working-directory: .github/scripts
+        run: ./node_modules/.bin/prettier --check '*.ts' 'lib/*.ts' '*.json'
+

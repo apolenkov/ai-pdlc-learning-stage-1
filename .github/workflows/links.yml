@@ -1,0 +1,41 @@
+# External links, anchors on course pages and the example branch heads (docs/repository-check.md).
+# Kept apart from check.yml: the network and other branches change on their own,
+# so this result stays out of pull requests and out of the README badge.
+name: links
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly: course pages and example branches can change without a commit here.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 26.14.0
+
+jobs:
+  live:
+    name: External links and example branch heads
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The pinned example commits live on other branches, so fetch them all.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: External links, anchors on course pages, example branches at their pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/check-course.ts --live

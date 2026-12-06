@@ -1,5 +1,11 @@
 # Шаг 1. Требования в Git: расчёт кредита
 
+[![check](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml/badge.svg)](https://github.com/apolenkov/ai-pdlc-learning-stage-1/actions/workflows/check.yml)
+
+> **About (English).** Step 1 of a course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/) with a language switch: English, Russian, Hebrew). The exercise and the instructions in this repository are in Russian. A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a check in CI that needs only Node.js to run ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise, that every example branch has the files the table below names and the scenarios expected at its step, and that links resolve.
+>
+> English overview: [README.en.md](README.en.md).
+
 Учебный репозиторий курса «Анализ с ИИ-агентами»: один запрос заказчика на кредитный калькулятор, который вы превращаете в свой intent и уточнённую спецификацию. В маршруте курса это шаг 1 после подготовки («Зачем меняем процесс», «Markdown, Git, GitLab», «SDD и OpenSpec», «Мета-репозиторий»); дальше идут шаг 2 «Проверяем и согласуем» и обязательный шаг 3 «Изменение в OpenSpec».
 
 ![Правило очистки результата калькулятора и проверка сценария](docs/media/demo.gif)
@@ -24,7 +30,7 @@
 | `course/example/stage-3-reset-years` | change `add-reset-and-years-term` в `openspec/changes/` | `specification.md` и `intents/` |
 | `course/example/stage-3-ai-payment-summary` | дополнительный change `add-payment-summary` (итоги выплат и переплата) рядом с предыдущим | `specification.md` и `intents/` |
 
-Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent.
+Intent в этих ветках не хранится. Свой `intents/clear-calculation-result.md` сверяйте с [примером intent в main](https://github.com/apolenkov/ai-pdlc-learning-stage-1/blob/main/examples/clear-calculation-result.md): ветки примера проверяют `specification.md` и OpenSpec, но не intent. Таблицу сверяет с ветками [проверка репозитория](#проверка-репозитория): файлы и change из второго столбца в ветке есть, а из третьего отсутствуют. README внутри веток примера остался от времени разбора и может расходиться с этим файлом. Порядок работы берите из `main`, а из веток только файлы, названные в таблице.
 
 ## Сначала сформулируйте запрос
 
@@ -32,7 +38,7 @@ Intent в этих ветках не хранится. Свой `intents/clear-c
 
 Результат шага 1: собственный документ `intents/clear-calculation-result.md`, уточнённая `specification.md` в личной ветке `course/your_login/stage-1-error-result` и ссылка на ветку в учебной задаче. Документ объясняет проблему и желаемый результат; спецификация описывает точные правила и сценарии. Нужны VS Code, Git и учебная задача (issue в вашем fork; если курс проходят в компании, задача в трекере команды). Node.js, OpenSpec и код калькулятора на шаге 1 не нужны.
 
-Прочитайте [исходное обращение и ответы](request-and-answers.md) — это источник фактов упражнения. По [общему шаблону замысла](intent-template.md) составьте свой рабочий документ `intents/clear-calculation-result.md`, затем сравните его с [предоставленным примером](examples/clear-calculation-result.md). Папка `examples/` показывает один способ разбора, но не задаёт факты и не заменяет ваш документ. В рабочей ветке файл из `intents/` — единственный актуальный замысел для шагов 1–3; меняйте его вместе с уточнением потребности, а Git сохранит историю. В реальной работе смысл подтверждают инициатор и владелец решения; учебный пример такого согласования не заменяет.
+Прочитайте [исходное обращение и ответы](request-and-answers.md) — это источник фактов упражнения. Свой рабочий документ `intents/clear-calculation-result.md` вы создадите по [общему шаблону замысла](intent-template.md) в личной ветке (пункт 1 задания ниже), затем сравните его с [предоставленным примером](examples/clear-calculation-result.md). Папка `examples/` показывает один способ разбора, но не задаёт факты и не заменяет ваш документ. В рабочей ветке файл из `intents/` — единственный актуальный замысел для шагов 1–3; меняйте его вместе с уточнением потребности, а Git сохранит историю. В реальной работе смысл подтверждают инициатор и владелец решения; учебный пример такого согласования не заменяет.
 
 ## Где работать и какие права нужны
 
@@ -51,7 +57,7 @@ cd ai-pdlc-learning-stage-1
 
 Эта папка останется рабочей на шагах 1–3.
 
-После клонирования `origin` уже указывает на ваш fork, поэтому второй remote добавлять не нужно. Не отправляйте решение в `main` и не обходите её защиту. На шагах 2–4 курс требует одобрения по текущему diff. Его даёт владелец продукта: он нажимает Approve. Аналитик и техлид оставляют замечания в MR/PR. Архитектора приглашают через @, если изменение затрагивает данные, интеграции, безопасность или производительность, либо при споре; он пишет замечания (и `design.md`), но одобряет по-прежнему владелец продукта. Автор не одобряет свой запрос. ИИ и автоматическая проверка одобрение не заменяют.
+После клонирования `origin` уже указывает на ваш fork, поэтому второй remote добавлять не нужно. Не отправляйте решение в `main` и не обходите её защиту. На шагах 2–4 курс требует одобрения по текущему diff: кто его дает и кто оставляет замечания, описано в [docs/step-2-review.md](docs/step-2-review.md). Автор не одобряет свой запрос, ИИ и автоматическая проверка одобрение не заменяют.
 
 Для повторного прохождения добавьте ко всем веткам одинаковый суффикс, например `-2`.
 
@@ -60,6 +66,8 @@ cd ai-pdlc-learning-stage-1
 1. Проверьте папку и создайте личную ветку. В VS Code: щёлкните имя текущей ветки в левом конце строки состояния, выберите **Create new branch** и введите `course/your_login/stage-1-error-result`. В терминале: `git switch -c course/your_login/stage-1-error-result`, затем `git status --short --branch` — ожидается только строка `## course/your_login/stage-1-error-result`.
 
    Если панель **Source Control** показывает чужие или неожиданные правки, остановитесь и уточните папку у организатора. Ничего не сбрасывайте.
+
+   В этой ветке создайте `intents/clear-calculation-result.md` по [шаблону](intent-template.md) и заполните его по обращению и ответам.
 
 2. Откройте и прочитайте [исходную спецификацию](specification.md) в VS Code. Внесите решение точно в три места:
 
@@ -75,27 +83,17 @@ cd ai-pdlc-learning-stage-1
    - нажмите **Stage Changes** у этих двух файлов — `git add specification.md intents/clear-calculation-result.md`, затем проверьте staged diff ещё раз — `git diff --cached`;
    - введите сообщение `docs: clarify result after invalid input` и нажмите **Commit** — `git commit -m "docs: clarify result after invalid input"`.
 
-   После коммита список **Changes** снова пуст (`git status --short` ничего не выводит). Чтение diff не доказывает работу приложения или человеческое одобрение. Полный SHA коммита можно посмотреть командой `git rev-parse HEAD`, но для R1 это необязательная продвинутая фиксация, а не условие приёмки.
+   После коммита список **Changes** снова пуст (`git status --short` ничего не выводит). Чтение diff не доказывает работу приложения или человеческое одобрение. Полный SHA коммита можно посмотреть командой `git rev-parse HEAD`, но для шага 1 это необязательная продвинутая фиксация, а не условие приёмки.
 
 4. Опубликуйте личную ветку в свой fork. В VS Code: в **Source Control** нажмите **Publish Branch** — VS Code отправит `course/your_login/stage-1-error-result` в `origin` и начнёт отслеживать её. В терминале: `git push -u origin course/your_login/stage-1-error-result`. Ветка должна появиться в вашем fork.
 
    Личная учебная задача — обязательный шаг: это issue в вашем fork (если вкладки **Issues** нет, включите её в **Settings → General → Features**). Если курс проходят в компании, заведите задачу в трекере команды; порядок описан в [канонической инструкции шага 1](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html) и в [корпоративных ресурсах курса](https://apolenkov.github.io/ai-pdlc-learning/corporate-resources.html#jira) и здесь не повторяется. Добавьте в задачу ссылку на ветку и краткое решение; полный SHA можно приложить как точную фиксацию, но он необязателен. Не придумывайте номер задачи, родителя или факт согласования.
 
-Необязательная помощь на шаге 1 описана в [готовом сообщении для корпоративного агента](ai/request.md): маршрут курса — Kilo в VS Code, именованная альтернатива — OpenCode. Она не меняет требования к итоговому diff и личному решению.
+Необязательная помощь на шаге 1 описана в [готовом сообщении для агента](ai/request.md). Маршрут курса идет через Kilo в VS Code, OpenCode допустим только на личном компьютере. Помощь агента не меняет требования к итоговому diff и личному решению.
 
 ## Переход к шагу 2 на следующей ветке
 
-Откройте [полную инструкцию шага 2](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html). Её основной режим продолжает текущий checkout: не выполняйте команды отдельного старта из репозитория `ai-pdlc-learning-stage-2`.
-
-Короткий контракт перехода:
-
-1. Убедитесь, что в VS Code открыт тот же репозиторий с принятым шагом 1: текущая ветка — `course/your_login/stage-1-error-result`, а панель **Source Control** не показывает незакоммиченных правок.
-2. От этой ветки создайте `course/your_login/stage-2-reset` — имя ветки в строке состояния → **Create new branch**; в терминале: `git switch -c course/your_login/stage-2-reset`.
-3. В `specification.md` сохраните пять сценариев шага 1 и добавьте правило сброса плюс три сценария: после успешного расчёта, после ошибки и повторный сброс. Повторный сброс не меняет состояние, не запускает расчёт и не показывает ошибок.
-4. Прочитайте diff в **Source Control** (`git diff -- specification.md`), выберите файл (**Stage Changes** — `git add specification.md`), сделайте коммит (**Commit** — `git commit -m "docs: describe form reset"`), опубликуйте ветку (**Publish Branch** — `git push -u origin course/your_login/stage-2-reset`) и откройте PR (в GitLab — MR) в своём fork: источник — `course/your_login/stage-2-reset`, база — `course/your_login/stage-1-error-result`. На GitHub шаблон PR подставит разделы описания и чек-лист одобрения сам. В GitLab шаблона для MR в проекте нет: скопируйте текст из [`.github/pull_request_template.md`](.github/pull_request_template.md) в описание MR.
-5. Для текущего diff одобрение даёт владелец продукта (Approve); аналитик и техлид оставляют замечания. Если изменение затрагивает данные, интеграции, безопасность или производительность, либо есть спор, архитектора приглашают через @: он пишет замечания, но не одобряет. После новых коммитов владелец продукта одобряет последнюю версию заново. Автор не одобряет свой запрос.
-
-ИИ и автоматическая проверка одобрение не заменяют. При разрешённом техническом walkthrough без отзывов отмечайте приёмку как незавершённую.
+Шаг 2 продолжается в этом же fork новой веткой от принятого шага 1, без повторного клонирования. Короткий порядок действий описан в [docs/step-2-review.md](docs/step-2-review.md), полная инструкция на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html).
 
 ## Шаг 3: изменение в OpenSpec
 
@@ -115,3 +113,7 @@ cd ai-pdlc-learning-stage-1
 ## Отдельная передача шага 1 в реализацию
 
 Если результат шага 1 передают разработчику отдельно, следуйте [docs/handoff-step-1.md](docs/handoff-step-1.md).
+
+## Проверка репозитория
+
+Ученику Node.js не нужен. Сопровождающий проверяет комплект автоматически: `main` хранит нерешенное упражнение, ветки примера совпадают с таблицей выше, ссылки открываются. Что именно проверяется и как запустить проверку, описано в [docs/repository-check.md](docs/repository-check.md). Об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).
