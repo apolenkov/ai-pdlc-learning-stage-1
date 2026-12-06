@@ -27,7 +27,7 @@ The `course/example/*` branches hold one worked answer for steps 1–3; the tabl
 
 ## What is checked
 
-There is no application here. A TypeScript check with no dependencies (Node.js runs it directly) verifies in CI that:
+There is no application here. A TypeScript check that Node.js runs directly, with no runtime dependencies, verifies in CI that:
 
 - `main` holds the unsolved exercise: four scenarios and an open question;
 - each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names; steps 1 and 2 hold their scenarios and rules, and the step 3 changes carry every step 2 scenario with no task marked done;
