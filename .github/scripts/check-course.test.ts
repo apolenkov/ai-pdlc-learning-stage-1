@@ -4,8 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { checkExternal, checkLocalLinks } from './lib/links.ts';
-import { anchors, links, metaRefresh, rulesText, scenarios, section, slug } from './lib/markdown.ts';
+import { rulesText, scenarios, section } from './lib/markdown.ts';
 import {
   checkBranchFiles,
   checkBranchSet,
@@ -68,53 +67,6 @@ describe('Markdown helpers', () => {
 
   it('reads rules without the scenario table', () => {
     assert.equal(rulesText(spec('Правило.', RESETS, NONE)).includes('Сбросить'), false);
-  });
-
-  it('builds GitHub anchors for Cyrillic headings, keeps underscores and numbers duplicates', () => {
-    assert.equal(slug('Переход к шагу 2 на следующей ветке'), 'переход-к-шагу-2-на-следующей-ветке');
-    assert.equal(slug('Шаг 3: изменение в `OpenSpec`'), 'шаг-3-изменение-в-openspec');
-    assert.equal(slug('Шаг add_payment'), 'шаг-add_payment');
-    assert.deepEqual([...anchors('# Итог\n## Итог\n```\n# не заголовок\n```')], ['итог', 'итог-1']);
-  });
-
-  it('finds nested image links, autolinks, references and parentheses, skips code', () => {
-    const md = [
-      '[![check](https://b.example/badge.svg)](https://b.example/runs) [a](x.md) <https://e.example/> `[c](no.md)`',
-      '[w](https://w.example/Foo_(bar))',
-      '[ref]: https://r.example/p',
-      '```',
-      '[d](no2.md)',
-      '```',
-    ].join('\n');
-    assert.deepEqual(
-      links(md).map((l) => l.target),
-      [
-        'https://b.example/badge.svg',
-        'https://b.example/runs',
-        'x.md',
-        'https://e.example/',
-        'https://w.example/Foo_(bar)',
-        'https://r.example/p',
-      ],
-    );
-  });
-
-  it('reads titles, angle-bracket paths and HTML links, and skips code spans of any length', () => {
-    const md = [
-      "[a](a.md 'title') [b](<b c.md>) [d](d.md (title))",
-      '<a href="e.md">e</a> <img src="f.png" alt="">',
-      '``[g](g.md)`` and `[h](h.md)`',
-      "[ref]: <i j.md> 'title'",
-    ].join('\n');
-    assert.deepEqual(
-      links(md).map((l) => l.target),
-      ['a.md', 'b c.md', 'd.md', 'e.md', 'f.png', 'i j.md'],
-    );
-  });
-
-  it('reads the target of a meta refresh redirect', () => {
-    assert.equal(metaRefresh('<meta http-equiv="refresh" content="0;url=ru/page.html">'), 'ru/page.html');
-    assert.equal(metaRefresh('<meta charset="utf-8">'), null);
   });
 
   it('recognises learner branches', () => {
@@ -236,91 +188,6 @@ describe('example branches and README', () => {
   });
 });
 
-describe('local links', () => {
-  const self = 'https://github.com/apolenkov/ai-pdlc-learning-stage-1';
-  const tree: Record<string, string> = {
-    'README.md': '# Курс\n## Переход к шагу 2\n',
-    docs: '',
-    'ai/request.md':
-      '[назад](../README.md#переход-к-шагу-2) [нет](../README.md#шаг-9) [файл](../missing.md) [папка](../docs/)',
-    'docs/a.md': [
-      '[сайт](https://example.org/x)',
-      `[свой](${self}/blob/main/README.md#курс)`,
-      `[![плашка](${self}/actions/workflows/check.yml/badge.svg)](${self}/actions/workflows/check.yml)`,
-      `[ветка](${self}/tree/course/example/stage-1-error-result) [нет ветки](${self}/tree/course/example/none)`,
-    ].join(' '),
-  };
-  const read = (f: string, ref?: string) => (ref ? (f === '.' ? '' : null) : (tree[f] ?? null));
-  const refs = ['course/example/stage-1-error-result'];
-
-  it('resolves relative paths, folders and Cyrillic anchors, reports the broken ones', () => {
-    const { problems } = checkLocalLinks('ai/request.md', tree['ai/request.md'], read, refs);
-    assert.equal(problems.length, 2);
-    assert.match(problems[0], /missing heading #шаг-9/);
-    assert.match(problems[1], /missing file missing\.md/);
-  });
-
-  it('treats links to this repository and its branches as local, leaves the rest for --live', () => {
-    const { problems, external } = checkLocalLinks('docs/a.md', tree['docs/a.md'], read, refs);
-    assert.deepEqual(problems, [
-      `docs/a.md:1: ${self}/actions/workflows/check.yml/badge.svg points to a missing file .github/workflows/check.yml`,
-      `docs/a.md:1: ${self}/actions/workflows/check.yml points to a missing file .github/workflows/check.yml`,
-      `docs/a.md:1: ${self}/tree/course/example/none names a branch this repository does not have`,
-    ]);
-    assert.deepEqual(external, ['https://example.org/x']);
-  });
-});
-
-describe('external links (fetch stubbed, no network)', () => {
-  type Page = { status: number; body?: string; url?: string };
-  const real = globalThis.fetch;
-  const serve = (pages: Record<string, Page>) => {
-    globalThis.fetch = (async (input: string | URL | Request) => {
-      const url = String(input);
-      const p = pages[url] ?? { status: 404 };
-      return { status: p.status, url: p.url ?? url, text: async () => p.body ?? '' };
-    }) as unknown as typeof fetch;
-  };
-  after(() => {
-    globalThis.fetch = real;
-  });
-
-  it('follows a meta refresh and finds the anchor on the target page', async () => {
-    serve({
-      'https://site.example/page.html': {
-        status: 200,
-        body: '<meta http-equiv="refresh" content="0;url=ru/page.html">',
-      },
-      'https://site.example/ru/page.html': { status: 200, body: '<h2 id="kilo">Kilo</h2>' },
-    });
-    assert.equal(await checkExternal('https://site.example/page.html#kilo'), null);
-    assert.match((await checkExternal('https://site.example/page.html#jira')) ?? '', /no element with id/);
-  });
-
-  it('reports a page that ends on the GitHub sign-in form', async () => {
-    serve({ 'https://github.example/x': { status: 200, url: 'https://github.com/login?return_to=x' } });
-    assert.match((await checkExternal('https://github.example/x')) ?? '', /asks to sign in/);
-  });
-
-  it('asks the GitHub API whether private vulnerability reporting is on', async () => {
-    const api = 'https://api.github.com/repos/o/r/private-vulnerability-reporting';
-    serve({ [api]: { status: 200, body: '{"enabled":false}' } });
-    assert.match((await checkExternal('https://github.com/o/r/security/advisories/new')) ?? '', /reporting is off/);
-    serve({ [api]: { status: 200, body: '{"enabled":true}' } });
-    assert.equal(await checkExternal('https://github.com/o/r/security/advisories/new'), null);
-  });
-
-  it('names a 429 rate limit without waiting for retries', async () => {
-    serve({ 'https://api.github.com/repos/o/r': { status: 429, body: 'API rate limit exceeded' } });
-    assert.match((await checkExternal('https://github.com/o/r')) ?? '', /rate limit reached/);
-  });
-
-  it('names the GitHub API rate limit instead of blaming the link', async () => {
-    serve({ 'https://api.github.com/repos/o/r': { status: 403, body: '{"message":"API rate limit exceeded"}' } });
-    assert.match((await checkExternal('https://github.com/o/r')) ?? '', /rate limit reached; set GH_TOKEN/);
-  });
-});
-
 describe('the script run against a throwaway repository', () => {
   const script = join(import.meta.dirname, 'check-course.ts');
   const dirs: string[] = [];
@@ -407,7 +274,6 @@ describe('the script run against a throwaway repository', () => {
       out.stdout,
       /FAIL course\/example\/stage-3-reset-years: openspec\/changes\/add-reset-and-years-term\/specs\/credit-calculator\/spec\.md is missing at/,
     );
-    assert.match(out.stdout, /FAIL .*relative links|ok   relative links/);
     assert.doesNotMatch(out.stdout, /Command failed|fatal:/);
   });
 });

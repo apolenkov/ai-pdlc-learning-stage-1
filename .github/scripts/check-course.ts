@@ -1,12 +1,12 @@
 // Checks the course template without npm. Run from the repository root:
 //   node .github/scripts/check-course.ts          deterministic: exercise state, example branches at their pinned
-//                                                 commits, README table, relative links and anchors
-//   node .github/scripts/check-course.ts --live   also external links and whether the example branches moved
+//                                                 commits, README table
+//   node .github/scripts/check-course.ts --live   also whether the example branches moved
+// Links and anchors are checked by lychee (lychee.toml), not here.
 // Node.js 24.2+ runs this file directly (type stripping, import.meta.main); only built-in modules are used.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
-import { checkExternal, checkLocalLinks, inBatches } from './lib/links.ts';
 import { scenarios } from './lib/markdown.ts';
 import {
   checkBranchFiles,
@@ -170,25 +170,7 @@ async function main(): Promise<number> {
     run('example branches hold the files the checks read', absent);
   }
 
-  const external = new Set<string>();
-  const linkProblems: Problem[] = [];
-  const readAt = (f: string, ref?: string): string | null => {
-    if (!ref) return readTree(f) ?? (f === '.' || files.some((x) => x.startsWith(`${f}/`)) ? '' : null);
-    const t = pins[ref] && hasCommit(pins[ref]) ? tree(pins[ref]) : [];
-    if (t.includes(f)) return f.endsWith('.md') ? show(pins[ref], f) : '';
-    return f === '.' || t.some((x) => x.startsWith(`${f}/`)) ? '' : null;
-  };
-  const markdown = files.filter((f) => f.endsWith('.md'));
-  for (const f of markdown) {
-    const r = checkLocalLinks(f, readFileSync(f, 'utf8'), readAt, Object.keys(pins));
-    linkProblems.push(...r.problems);
-    r.external.forEach((u) => external.add(u));
-  }
-  run(`relative links and headings in ${markdown.length} Markdown files`, linkProblems);
-
   if (live) {
-    const found = (await inBatches([...external], 4, checkExternal)).filter((x): x is Problem => x !== null);
-    run(`${external.size} external links answer, anchors exist`, found);
     const moved = Object.entries(pins).flatMap(([b, sha]) => {
       const head = branchHead(b);
       if (!head) return [`${b}: branch not found; fetch all branches`];
@@ -201,7 +183,7 @@ async function main(): Promise<number> {
 
   for (const l of passed) console.log(`ok   ${l}`);
   for (const p of problems) console.log(`FAIL ${p}`);
-  if (!live) console.log(`skip ${external.size} external links and branch heads (run with --live)`);
+  if (!live) console.log('skip example branch heads (run with --live)');
   return problems.length ? 1 : 0;
 }
 
