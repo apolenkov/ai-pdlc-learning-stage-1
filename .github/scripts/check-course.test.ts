@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { checkExternal, checkLocalLinks } from './lib/links.ts';
 import { anchors, links, metaRefresh, rulesText, scenarios, section, slug } from './lib/markdown.ts';
@@ -314,5 +318,61 @@ describe('external links (fetch stubbed, no network)', () => {
   it('names the GitHub API rate limit instead of blaming the link', async () => {
     serve({ 'https://api.github.com/repos/o/r': { status: 403, body: '{"message":"API rate limit exceeded"}' } });
     assert.match((await checkExternal('https://github.com/o/r')) ?? '', /rate limit reached; set GH_TOKEN/);
+  });
+});
+
+describe('the script run against a throwaway repository', () => {
+  const script = join(import.meta.dirname, 'check-course.ts');
+  const dirs: string[] = [];
+  after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+  // A repository on main whose only commit holds a specification.md, with the given pins file.
+  const repo = (pins: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'check-course-'));
+    dirs.push(dir);
+    mkdirSync(join(dir, '.github/scripts'), { recursive: true });
+    writeFileSync(join(dir, 'specification.md'), '# Спецификация\n');
+    writeFileSync(join(dir, '.github/scripts/example-branches.json'), JSON.stringify(pins));
+    const git = (...args: string[]) =>
+      spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+    git('init', '-q', '-b', 'main');
+    git('add', '.');
+    git('commit', '-q', '-m', 'init');
+    return { dir, head: git('rev-parse', 'HEAD').stdout.trim() };
+  };
+  const run = (dir: string) => spawnSync('node', [script], { cwd: dir, encoding: 'utf8' });
+
+  it('prints every result when a branch is missing from the pins file', () => {
+    const { dir } = repo({});
+    const out = run(dir);
+    assert.equal(out.status, 1);
+    assert.match(out.stdout, /FAIL .*example-branches\.json: expected exactly/);
+    assert.match(out.stdout, /FAIL specification\.md/);
+    assert.doesNotMatch(out.stdout, /undefined|Command failed|invalid object name/);
+  });
+
+  it('reports a file that is missing at a pinned commit instead of stopping', () => {
+    const { dir, head } = repo({});
+    const names = [
+      'course/example/stage-1-error-result',
+      'course/example/stage-2-reset',
+      'course/example/stage-3-reset-years',
+      'course/example/stage-3-ai-payment-summary',
+    ];
+    writeFileSync(
+      join(dir, '.github/scripts/example-branches.json'),
+      JSON.stringify(Object.fromEntries(names.map((n) => [n, head]))),
+    );
+    const out = run(dir);
+    assert.equal(out.status, 1);
+    assert.match(
+      out.stdout,
+      /FAIL course\/example\/stage-3-reset-years: openspec\/changes\/add-reset-and-years-term\/specs\/credit-calculator\/spec\.md is missing at/,
+    );
+    assert.match(out.stdout, /FAIL .*relative links|ok   relative links/);
+    assert.doesNotMatch(out.stdout, /Command failed|fatal:/);
   });
 });

@@ -1,6 +1,6 @@
 # Step 1: requirements in Git
 
-This repository is step 1 of a Russian-language course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/), in Russian). The learner instructions are in [README.md](README.md); this page is an English overview.
+This repository is step 1 of a course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning/) with a language switch: English, Russian, Hebrew). The exercise and the learner instructions in this repository are in Russian ([README.md](README.md)); this page is an English overview.
 
 ## What a learner does
 

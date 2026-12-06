@@ -50,6 +50,15 @@ function branchHead(branch: string): string | null {
 }
 
 const show = (sha: string, file: string) => git('show', `${sha}:${file}`);
+// A pinned commit may lack a file the checks read: say so in the results, do not stop before they are printed.
+const readPinned = (found: Problem[], branch: string, sha: string, file: string): string => {
+  try {
+    return show(sha, file);
+  } catch {
+    found.push(`${branch}: ${file} is missing at ${sha.slice(0, 7)}`);
+    return '';
+  }
+};
 const tree = (sha: string) => git('ls-tree', '-r', '--name-only', sha).split('\n').filter(Boolean);
 
 // ---------- Main ----------
@@ -82,7 +91,9 @@ async function main(): Promise<number> {
   const table = readmeExampleTable(readTree('README.md') ?? '');
   run(`${PINS_FILE} and the README table name the same four branches`, checkBranchSet(pins, table));
   const unfetched = Object.entries(pins).filter(([, sha]) => !hasCommit(sha));
-  if (unfetched.length) {
+  // A branch missing from the pins file is already reported by checkBranchSet; the checks below need all four.
+  const unpinned = Object.values(EXAMPLE).filter((b) => !pins[b]);
+  if (unfetched.length || unpinned.length) {
     problems.push(
       ...unfetched.map(
         ([b, sha]) =>
@@ -90,8 +101,10 @@ async function main(): Promise<number> {
       ),
     );
   } else {
-    const s1 = show(pins[EXAMPLE.stage1], 'specification.md');
-    const s2 = show(pins[EXAMPLE.stage2], 'specification.md');
+    const absent: Problem[] = [];
+    const at = (branch: string, file: string) => readPinned(absent, branch, pins[branch], file);
+    const s1 = at(EXAMPLE.stage1, 'specification.md');
+    const s2 = at(EXAMPLE.stage2, 'specification.md');
     // Step 1 must keep the four scenarios of the current exercise: a fix on main needs the example updated too.
     run(`${EXAMPLE.stage1}: five scenarios, the clearing rule, no open questions`, checkStage1Spec(s1, mainSpec ?? ''));
     run(`${EXAMPLE.stage2}: eight scenarios, three distinct resets, the reset rule`, checkStage2Spec(s2, s1));
@@ -99,6 +112,7 @@ async function main(): Promise<number> {
     const changeFiles = (c: string) => [`${c}/proposal.md`, `${c}/tasks.md`, `${c}/specs`];
     const sha3 = pins[EXAMPLE.stage3];
     const sha3ai = pins[EXAMPLE.stage3ai];
+    const spec = `${RESET_CHANGE}/specs/credit-calculator/spec.md`;
     run(`${EXAMPLE.stage3}: every step 2 scenario in add-reset-and-years-term, no task done`, [
       ...checkBranchFiles(
         EXAMPLE.stage3,
@@ -108,8 +122,8 @@ async function main(): Promise<number> {
       ),
       ...checkStage3Change(
         EXAMPLE.stage3,
-        show(sha3, `${RESET_CHANGE}/specs/credit-calculator/spec.md`),
-        [show(sha3, `${RESET_CHANGE}/tasks.md`)],
+        at(EXAMPLE.stage3, spec),
+        [at(EXAMPLE.stage3, `${RESET_CHANGE}/tasks.md`)],
         step2,
       ),
     ]);
@@ -122,8 +136,8 @@ async function main(): Promise<number> {
       ),
       ...checkStage3Change(
         EXAMPLE.stage3ai,
-        show(sha3ai, `${RESET_CHANGE}/specs/credit-calculator/spec.md`),
-        [show(sha3ai, `${RESET_CHANGE}/tasks.md`), show(sha3ai, `${SUMMARY_CHANGE}/tasks.md`)],
+        at(EXAMPLE.stage3ai, spec),
+        [at(EXAMPLE.stage3ai, `${RESET_CHANGE}/tasks.md`), at(EXAMPLE.stage3ai, `${SUMMARY_CHANGE}/tasks.md`)],
         step2,
       ),
     ]);
@@ -131,6 +145,7 @@ async function main(): Promise<number> {
       'README table: each example branch has what the table names and lacks what it excludes',
       table.flatMap((r) => (pins[r.branch] ? checkBranchFiles(r.branch, tree(pins[r.branch]), r.has, r.lacks) : [])),
     );
+    run('example branches hold the files the checks read', absent);
   }
 
   const external = new Set<string>();
