@@ -18,9 +18,6 @@ concurrency:
   group: links-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  NODE_VERSION: 26.14.0
-
 jobs:
   live:
     name: External links and example branch heads
@@ -34,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .github/scripts/.node-version
       - name: External links, anchors on course pages, example branches at their pins
         env:
           GH_TOKEN: ${{ github.token }}
