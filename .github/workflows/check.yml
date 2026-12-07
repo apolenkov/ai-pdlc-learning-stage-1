@@ -18,9 +18,6 @@ concurrency:
   group: check-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  NODE_VERSION: 26.14.0
-
 jobs:
   content:
     name: Course content and links
@@ -34,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .github/scripts/.node-version
       - name: Unit tests of the checker
         run: node --test .github/scripts/check-course.test.ts
       - name: Exercise state, example branches, README table, relative links
@@ -50,7 +47,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .github/scripts/.node-version
       # Versions are locked in .github/scripts/package-lock.json and updated by Dependabot; learners never run npm.
       - name: Install the type checker and formatter
         working-directory: .github/scripts
