@@ -35,6 +35,10 @@ There is no application here. A TypeScript check that Node.js runs directly, wit
 
 Details, in Russian: [docs/repository-check.md](docs/repository-check.md).
 
+## How it was made
+
+The author merges the pull requests; some commits credit AI agents (Claude, Devin) as co-authors with `Co-Authored-By`. Counts, dates and recorded decisions, in Russian: [docs/how-it-was-made.md](docs/how-it-was-made.md).
+
 ## License and security
 
 Course text and the check: [MIT](LICENSE). OpenSpec skills in `.agents/skills`: MIT, Fission AI, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
