@@ -1,4 +1,4 @@
-// Markdown reading for the course check: prose outside code, tables, sections, anchors and links.
+// Markdown reading for the course check: prose outside code, tables and sections.
 
 export type Scenario = { name: string; input: string; expected: string };
 
@@ -68,55 +68,4 @@ export function rulesText(md: string): string {
     .split('\n')
     .filter((l) => cells(l) === null)
     .join('\n');
-}
-
-/** GitHub heading anchor (github-slugger: lower case, drop punctuation except - and _, spaces to hyphens). */
-export function slug(heading: string): string {
-  return heading
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[`*]/g, '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
-    .replace(/ /g, '-');
-}
-
-/** Anchors of headings written with #. Setext headings (=== or --- under text) are not read; docs/repository-check.md says so. */
-export function anchors(md: string): Set<string> {
-  const seen = new Map<string, number>();
-  const out = new Set<string>();
-  for (const { line } of proseLines(md)) {
-    const m = /^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
-    if (!m) continue;
-    const base = slug(m[1]);
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    out.add(n === 0 ? base : `${base}-${n}`);
-  }
-  return out;
-}
-
-/** Link targets in prose: inline links (nested image links, <paths with spaces>, any title form), autolinks,
- *  reference definitions and HTML href/src. Code spans of any backtick length are skipped. */
-export function links(md: string): { target: string; no: number }[] {
-  const out: { target: string; no: number }[] = [];
-  const title = String.raw`(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?`;
-  const inline = new RegExp(String.raw`\]\(\s*(?:<([^<>\n]+)>|((?:[^()\s<>]|\([^()\s]*\))+))${title}\s*\)`, 'g');
-  const reference = new RegExp(String.raw`^\s{0,3}\[[^\]]+\]:\s*(?:<([^<>\n]+)>|(\S+))${title}\s*$`);
-  for (const { line, no } of proseLines(md)) {
-    const text = line.replace(/(`+)[\s\S]*?\1/g, '');
-    for (const m of text.matchAll(inline)) out.push({ target: m[1] ?? m[2], no });
-    for (const m of text.matchAll(/<(https?:\/\/[^>\s]+)>/g)) out.push({ target: m[1], no });
-    for (const m of text.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)=["']([^"']+)["']/gi))
-      out.push({ target: m[1], no });
-    const ref = reference.exec(text);
-    if (ref) out.push({ target: ref[1] ?? ref[2], no });
-  }
-  return out;
-}
-
-/** Target of an HTML <meta http-equiv="refresh"> redirect, if the page has one. */
-export function metaRefresh(html: string): string | null {
-  const tag = /<meta\b[^>]*http-equiv=["']?refresh["']?[^>]*>/i.exec(html)?.[0];
-  return tag ? (/content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)/i.exec(tag)?.[1] ?? null) : null;
 }
