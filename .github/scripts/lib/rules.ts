@@ -5,7 +5,6 @@ import { rulesText, scenarios, section, tableRows, type Scenario } from './markd
 export type Problem = string;
 export type Pins = Record<string, string>;
 
-export const SELF_REPO = 'apolenkov/ai-pdlc-learning-stage-1';
 export const PINS_FILE = '.github/scripts/example-branches.json';
 export const EXAMPLE = {
   stage1: 'course/example/stage-1-error-result',
