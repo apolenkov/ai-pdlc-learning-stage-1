@@ -1,3 +1,11 @@
+> **Архив: репозиторий перенесён.** Комплект «Шаг 1. Требования в Git» теперь — папка [`stages/stage-1`](https://github.com/apolenkov/ai-pdlc-learning-site/tree/main/stages/stage-1) репозитория курса [ai-pdlc-learning-site](https://github.com/apolenkov/ai-pdlc-learning-site). Здесь правки больше не принимаются.
+>
+> История сохранена целиком: коммиты в новом репозитории те же, с теми же хэшами, поэтому адреса вида `…/tree/<хэш>` и команды из гайдов работают. Как получить комплект отдельным репозиторием (GitHub или GitLab), не делая fork всего репозитория курса, — в [инструкции](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#получите-комплект-отдельным-репозиторием).
+>
+> Здесь остаются ветки разобранного примера `course/example/*` (четыре ветки) и открытая история. Не удаляйте репозиторий: от веток зависят проверки комплекта и шаги курса. Как взять ветки в свою выгрузку — [в инструкции](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#ветки-примера).
+>
+> **Archived: this repository moved.** The kit "Step 1. Requirements in Git" is now the folder [`stages/stage-1`](https://github.com/apolenkov/ai-pdlc-learning-site/tree/main/stages/stage-1) of the course repository [ai-pdlc-learning-site](https://github.com/apolenkov/ai-pdlc-learning-site). Changes are no longer accepted here. The history is kept as it was: the commits in the new repository are the same, with the same hashes. To use the kit as a repository of its own without forking the whole course repository, see the [instructions](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#получите-комплект-отдельным-репозиторием). The branches of the worked example, `course/example/*`, stay here: do not delete this repository, the checks and steps of the course depend on them. How to fetch them into your copy: [instructions](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#ветки-примера).
+
 # Шаг 1. Требования в Git: расчёт кредита
 
 > **About (English).** Step 1 of a course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning-site/) with a language switch: English, Russian, Hebrew). The exercise and the instructions in this repository are in Russian. A learner forks this repository and, on a personal branch, turns a customer request into an intent and a refined Markdown specification. The `course/example/*` branches hold a worked answer for steps 1–3. There is no application here: a check in CI that needs only Node.js to run ([how it works](docs/repository-check.md)) verifies that `main` holds the unsolved exercise and that every example branch has the files the table below names and the scenarios expected at its step; [lychee](https://github.com/lycheeverse/lychee) checks that links resolve. How it was made: the author merges the pull requests; some commits credit AI agents (Claude, Devin) as co-authors with `Co-Authored-By` ([details in Russian](docs/how-it-was-made.md)).
@@ -61,33 +69,7 @@ cd ai-pdlc-learning-stage-1
 
 ## Задание шага 1
 
-1. Проверьте папку и создайте личную ветку. В VS Code: щёлкните имя текущей ветки в левом конце строки состояния, выберите **Create new branch** и введите `course/your_login/stage-1-error-result`. В терминале: `git switch -c course/your_login/stage-1-error-result`, затем `git status --short --branch` — ожидается только строка `## course/your_login/stage-1-error-result`.
-
-   Если панель **Source Control** показывает чужие или неожиданные правки, остановитесь и уточните папку у организатора. Ничего не сбрасывайте.
-
-   В этой ветке создайте `intents/clear-calculation-result.md` по [шаблону](intent-template.md) и заполните его по обращению и ответам.
-
-2. Откройте и прочитайте [исходную спецификацию](specification.md) в VS Code. Внесите решение точно в три места:
-
-   - в подраздел «ПРАВИЛА» добавьте правило: при ошибочном вводе предыдущий результат очищается до «—», а сообщение указывает ошибочное поле;
-   - в таблицу подраздела «СЦЕНАРИИ» добавьте сценарий: сначала `120 000 ₽`, `0%`, `12 месяцев` → `10 000 ₽`; затем срок `1,5 месяца` → ошибка у поля срока и «—» вместо результата;
-   - в разделе «Открытые вопросы» удалите решённый вопрос и оставьте: «Для данного упражнения открытых вопросов нет».
-
-   Это заданное решение упражнения, а не правило, которое нужно угадать. Четыре исходных сценария должны сохраниться: после правки в документе должно быть ровно пять сценариев.
-
-3. Проверьте и сохраните замысел вместе со спецификацией. У каждого действия в VS Code (панель **Source Control**) после тире стоит та же команда для терминала:
-
-   - откройте `intents/clear-calculation-result.md` и `specification.md` в списке **Changes** и прочитайте diff — `git diff -- specification.md` (новый файл intent появится в diff после следующего пункта);
-   - нажмите **Stage Changes** у этих двух файлов — `git add specification.md intents/clear-calculation-result.md`, затем проверьте staged diff ещё раз — `git diff --cached`;
-   - введите сообщение `docs: clarify result after invalid input` и нажмите **Commit** — `git commit -m "docs: clarify result after invalid input"`.
-
-   После коммита список **Changes** снова пуст (`git status --short` ничего не выводит). Чтение diff не доказывает работу приложения или человеческое одобрение. Полный SHA коммита можно посмотреть командой `git rev-parse HEAD`, но для шага 1 это необязательная продвинутая фиксация, а не условие приёмки.
-
-4. Опубликуйте личную ветку в свой fork. В VS Code: в **Source Control** нажмите **Publish Branch** — VS Code отправит `course/your_login/stage-1-error-result` в `origin` и начнёт отслеживать её. В терминале: `git push -u origin course/your_login/stage-1-error-result`. Ветка должна появиться в вашем fork.
-
-   Личная учебная задача — обязательный шаг: это issue в вашем fork (если вкладки **Issues** нет, включите её в **Settings → General → Features**). Если курс проходят в компании, заведите задачу в трекере команды; порядок описан в [канонической инструкции шага 1](https://apolenkov.github.io/ai-pdlc-learning-site/ru/guides/s1-git.html) и в [корпоративных ресурсах курса](https://apolenkov.github.io/ai-pdlc-learning-site/ru/corporate-resources.html#jira) и здесь не повторяется. Добавьте в задачу ссылку на ветку и краткое решение; полный SHA можно приложить как точную фиксацию, но он необязателен. Не придумывайте номер задачи, родителя или факт согласования.
-
-Необязательная помощь на шаге 1 описана в [готовом сообщении для агента](ai/request.md). Маршрут курса идет через Kilo в VS Code, OpenCode допустим только на личном компьютере. Помощь агента не меняет требования к итоговому diff и личному решению.
+Текст задания вынесен в [README/01-step-1-exercise.md](README/01-step-1-exercise.md#задание-шага-1).
 
 ## Переход к шагу 2 на следующей ветке
 
