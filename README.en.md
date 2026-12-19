@@ -2,7 +2,7 @@
 
 This repository is step 1 of a course on requirements work with AI agents ([course site](https://apolenkov.github.io/ai-pdlc-learning-site/) with a language switch: English, Russian, Hebrew). The exercise and the learner instructions in this repository are in Russian ([README.md](README.md)); this page is an English overview.
 
-## What a learner does
+## Getting started: what a learner does
 
 ```text
 request-and-answers.md       intents/                     specification.md
@@ -27,7 +27,7 @@ The `course/example/*` branches hold one worked answer for steps 1–3; the tabl
 
 ## What is checked
 
-There is no application here. A TypeScript check that Node.js runs directly, with no runtime dependencies, verifies in CI on manual dispatch (`gh workflow run check.yml`) that:
+There is no application here. A TypeScript check that Node.js runs directly, with no runtime dependencies, verifies in CI, on pull requests to `main` and on manual dispatch (`gh workflow run check.yml`), that:
 
 - `main` holds the unsolved exercise: four scenarios and an open question;
 - each example branch, read at the commit pinned in [example-branches.json](.github/scripts/example-branches.json), has the files the README table names; steps 1 and 2 hold their scenarios and rules, and the step 3 changes carry every step 2 scenario with no task marked done;
@@ -41,6 +41,6 @@ The author merges the pull requests; some commits credit AI agents (Claude, Devi
 
 History before 2026-11-23, when this repository was created, was transferred from the author's earlier private repository.
 
-## License and security
+## Contributing, license and security
 
-Course text and the check: [MIT](LICENSE). OpenSpec skills in `.agents/skills`: MIT, Fission AI, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Course text and the check: [MIT](LICENSE). OpenSpec skills in `.agents/skills`: MIT, Fission AI, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To propose a change to the course material, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
