@@ -1,11 +1,13 @@
 # Checks that the course material says what README.md promises, with no build and no package.json at the root:
 # the exercise start on main, the worked-example branches course/example/* at their pinned commits, and with lychee
-# the relative links and anchors. The checks run offline (only the lychee download needs the network); the README
-# badge shows this workflow only. External links run in links.yml.
+# the relative links and anchors. The checks run offline (only the lychee download needs the network) and take under
+# a minute, so they run on pull requests to main and by hand. External links run in links.yml.
 # Learners do not need Node.js; only CI and maintainers run the script (docs/repository-check.md).
 name: check
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
